@@ -31,20 +31,6 @@ public class WelcomeActivity extends AppCompatActivity {
         welcomeText.setGravity(Gravity.CENTER);
         layout.addView(welcomeText);
 
-        AppCompatTextView successText = new AppCompatTextView(this);
-        successText.setText("✓ This has been successfully registered.");
-        successText.setTextSize(14);
-        successText.setTextColor(Color.parseColor("#4CAF50"));
-        successText.setGravity(Gravity.CENTER);
-
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-        );
-        params.topMargin = dp(32);
-        successText.setLayoutParams(params);
-        layout.addView(successText);
-
         setContentView(layout);
     }
 

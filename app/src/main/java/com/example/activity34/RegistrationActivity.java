@@ -316,14 +316,11 @@ public class RegistrationActivity extends AppCompatActivity {
         String fn = firstName.getText().toString().trim();
         String ln = lastName.getText().toString().trim();
 
-        // Show Toast
-        Toast.makeText(this, "Registration was successful!", Toast.LENGTH_SHORT).show();
-
         // Create scrollable dialog content with account details
         ScrollView dialogScroll = new ScrollView(this);
         LinearLayout dialogLayout = new LinearLayout(this);
         dialogLayout.setOrientation(LinearLayout.VERTICAL);
-        dialogLayout.setPadding(dp(24), dp(16), dp(24), dp(16));
+        dialogLayout.setPadding(dp(16), dp(8), dp(16), dp(8));
 
         // Add all account details
         addDialogDetail(dialogLayout, "USERNAME:", username.getText().toString().trim());
@@ -338,40 +335,10 @@ public class RegistrationActivity extends AppCompatActivity {
         addDialogDetail(dialogLayout, "HOBBIES:", getSelectedHobbies());
 
         // Security Questions Section
-        AppCompatTextView secHeader = new AppCompatTextView(this);
-        secHeader.setText("SECURITY QUESTIONS");
-        secHeader.setTextSize(14);
-        secHeader.setTypeface(null, Typeface.BOLD);
-        secHeader.setTextColor(Color.BLACK);
-        LinearLayout.LayoutParams secParams = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-        );
-        secParams.topMargin = dp(12);
-        secParams.bottomMargin = dp(8);
-        secHeader.setLayoutParams(secParams);
-        dialogLayout.addView(secHeader);
-
+        addDialogDetail(dialogLayout, "SECURITY QUESTIONS:", "");
         addDialogDetail(dialogLayout, "Question 1:", questions[p1]);
-        addDialogDetail(dialogLayout, "Answer 1:", answer1.getText().toString().trim());
         addDialogDetail(dialogLayout, "Question 2:", questions[p2]);
-        addDialogDetail(dialogLayout, "Answer 2:", answer2.getText().toString().trim());
         addDialogDetail(dialogLayout, "Question 3:", questions[p3]);
-        addDialogDetail(dialogLayout, "Answer 3:", answer3.getText().toString().trim());
-
-        // Success checkmark
-        AppCompatTextView successCheck = new AppCompatTextView(this);
-        successCheck.setText("✓ This has been successfully registered.");
-        successCheck.setTextSize(12);
-        successCheck.setTextColor(Color.parseColor("#4CAF50"));
-        successCheck.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams checkParams = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-        );
-        checkParams.topMargin = dp(16);
-        successCheck.setLayoutParams(checkParams);
-        dialogLayout.addView(successCheck);
 
         dialogScroll.addView(dialogLayout);
 
@@ -380,6 +347,9 @@ public class RegistrationActivity extends AppCompatActivity {
                 .setTitle("Account Details")
                 .setView(dialogScroll)
                 .setPositiveButton("OK", (d, w) -> {
+                    // Show Toast when dialog is dismissed
+                    Toast.makeText(this, "✓ This has been successfully registered.", Toast.LENGTH_LONG).show();
+
                     // After showing account details, show welcome page
                     Intent intent = new Intent(this, WelcomeActivity.class);
                     intent.putExtra("FIRST_NAME", fn);
@@ -392,30 +362,11 @@ public class RegistrationActivity extends AppCompatActivity {
     }
 
     private void addDialogDetail(LinearLayout parent, String label, String value) {
-        AppCompatTextView labelView = new AppCompatTextView(this);
-        labelView.setText(label);
-        labelView.setTextSize(10);
-        labelView.setTypeface(null, Typeface.BOLD);
-        labelView.setTextColor(Color.parseColor("#666666"));
-        LinearLayout.LayoutParams labelParams = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-        );
-        labelParams.topMargin = dp(4);
-        labelView.setLayoutParams(labelParams);
-        parent.addView(labelView);
-
-        AppCompatTextView valueView = new AppCompatTextView(this);
-        valueView.setText(value);
-        valueView.setTextSize(12);
-        valueView.setTextColor(Color.BLACK);
-        LinearLayout.LayoutParams valueParams = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-        );
-        valueParams.bottomMargin = dp(8);
-        valueView.setLayoutParams(valueParams);
-        parent.addView(valueView);
+        AppCompatTextView textView = new AppCompatTextView(this);
+        textView.setText(label + " " + value);
+        textView.setTextSize(12);
+        textView.setTextColor(Color.BLACK);
+        parent.addView(textView);
     }
 
     private void showAlert(String title, String msg) {
