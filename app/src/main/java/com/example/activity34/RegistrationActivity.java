@@ -1,5 +1,7 @@
 package com.example.activity34;
 
+import static android.text.TextUtils.isEmpty;
+
 import android.app.DatePickerDialog;
 import android.content.Intent;
 import android.graphics.Color;
@@ -257,17 +259,18 @@ public class RegistrationActivity extends AppCompatActivity {
         parent.addView(view);
     }
 
+
     private String getSelectedHobbies() {
-        ArrayList<String> selected = new ArrayList<>();
+        ArrayList<String> selectedFinal = new ArrayList<>();
         for (AppCompatCheckBox cb : hobbiesCheckBoxes) {
             if (cb.isChecked()) {
-                selected.add(cb.getText().toString());
+                selectedFinal.add(cb.getText().toString());
             }
         }
-        if (selected.isEmpty()) {
-            return "None selected";
+            if (selectedFinal.isEmpty()) {
+                return "none";
         }
-        return String.join(", ", selected);
+        return String.join(", ", selectedFinal);
     }
 
     private String getSelectedGender() {
@@ -285,6 +288,7 @@ public class RegistrationActivity extends AppCompatActivity {
                 lastName.getText().toString().trim().isEmpty() ||
                 email.getText().toString().trim().isEmpty() ||
                 selectedDate.isEmpty() ||
+                getSelectedHobbies().equals("none") ||
                 address.getText().toString().trim().isEmpty() ||
                 contact.getText().toString().trim().isEmpty() ||
                 answer1.getText().toString().trim().isEmpty() ||

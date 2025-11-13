@@ -48,7 +48,7 @@ public class MainActivity extends AppCompatActivity {
         addViewWithMargin(layout, userLabel, 0, 8);
 
         usernameEditText = new AppCompatEditText(this);
-        usernameEditText.setHint("Jeff");
+        usernameEditText.setHint("Enter username...");
         usernameEditText.setPadding(dp(12), dp(12), dp(12), dp(12));
         addViewWithMargin(layout, usernameEditText, 0, 20);
 
@@ -59,7 +59,7 @@ public class MainActivity extends AppCompatActivity {
         addViewWithMargin(layout, passLabel, 0, 8);
 
         passwordEditText = new AppCompatEditText(this);
-        passwordEditText.setHint("••••");
+        passwordEditText.setHint("••••••");
         passwordEditText.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         passwordEditText.setPadding(dp(12), dp(12), dp(12), dp(12));
         addViewWithMargin(layout, passwordEditText, 0, 30);
