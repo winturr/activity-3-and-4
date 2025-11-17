@@ -20,6 +20,8 @@ import android.widget.RadioGroup;
 import android.widget.ScrollView;
 import android.widget.Spinner;
 import android.widget.Toast;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.AppCompatButton;
@@ -36,8 +38,8 @@ import java.util.Calendar;
 
 public class RegistrationActivity extends AppCompatActivity {
 
-    private static final int CAMERA_REQUEST = 100;
     private static final int CAMERA_PERMISSION_CODE = 101;
+    private ActivityResultLauncher<Intent> cameraLauncher;
 
     private AppCompatEditText username, password, confirmPass, firstName, lastName, email, address, contact;
     private AppCompatEditText answer1, answer2, answer3;
@@ -55,6 +57,19 @@ public class RegistrationActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        // Initialize camera launcher
+        cameraLauncher = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(),
+                result -> {
+                    if (result.getResultCode() == RESULT_OK && result.getData() != null) {
+                        Bundle extras = result.getData().getExtras();
+                        Bitmap imageBitmap = (Bitmap) extras.get("data");
+                        photoImageView.setImageBitmap(imageBitmap);
+                        photoPath = saveBitmapToFile(imageBitmap);
+                    }
+                }
+        );
 
         ScrollView scroll = new ScrollView(this);
         scroll.setBackgroundColor(Color.WHITE);
@@ -86,7 +101,7 @@ public class RegistrationActivity extends AppCompatActivity {
         addLabel(layout, "Last Name");
         lastName = addEditText(layout, false);
 
-        addLabel(layout, "TAKE A PHOTO");
+        addLabel(layout, "Take a Photo");
 
         photoImageView = new ImageView(this);
         LinearLayout.LayoutParams imageParams = new LinearLayout.LayoutParams(
@@ -98,7 +113,7 @@ public class RegistrationActivity extends AppCompatActivity {
         layout.addView(photoImageView);
 
         AppCompatButton takePhotoBtn = new AppCompatButton(this);
-        takePhotoBtn.setText("CLICK HERE TO TAKE PHOTO");
+        takePhotoBtn.setText("Click Here to Take Photo");
         takePhotoBtn.setTextColor(Color.WHITE);
         takePhotoBtn.setBackgroundColor(Color.parseColor("#2196F3"));
         takePhotoBtn.setPadding(dp(16), dp(12), dp(16), dp(12));
@@ -482,7 +497,12 @@ public class RegistrationActivity extends AppCompatActivity {
         AppCompatTextView textView = new AppCompatTextView(this);
         textView.setText(label + " " + value);
         textView.setTextSize(12);
-        textView.setTextColor(Color.WHITE);
+        int nightModeFlags = getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK;
+        if (nightModeFlags == android.content.res.Configuration.UI_MODE_NIGHT_YES) {
+            textView.setTextColor(Color.WHITE);
+        } else {
+            textView.setTextColor(Color.BLACK);
+        }
         parent.addView(textView);
     }
 
@@ -536,8 +556,10 @@ public class RegistrationActivity extends AppCompatActivity {
 
     private void openCamera() {
         Intent cameraIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
-        if (cameraIntent.resolveActivity(getPackageManager()) != null) {
-            startActivityForResult(cameraIntent, CAMERA_REQUEST);
+        try {
+            cameraLauncher.launch(cameraIntent);
+        } catch (Exception e) {
+            Toast.makeText(this, "No camera app found!", Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -553,29 +575,16 @@ public class RegistrationActivity extends AppCompatActivity {
         }
     }
 
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == CAMERA_REQUEST && resultCode == RESULT_OK) {
-            if (data != null && data.getExtras() != null) {
-                Bitmap photo = (Bitmap) data.getExtras().get("data");
-                if (photo != null) {
-                    photoImageView.setImageBitmap(photo);
-                    savePhotoToFile(photo);
-                }
-            }
-        }
-    }
-
-    private void savePhotoToFile(Bitmap bitmap) {
+    private String saveBitmapToFile(Bitmap bitmap) {
         try {
             File photoFile = new File(getFilesDir(), "photo_" + System.currentTimeMillis() + ".jpg");
             FileOutputStream fos = new FileOutputStream(photoFile);
             bitmap.compress(Bitmap.CompressFormat.JPEG, 100, fos);
             fos.close();
-            photoPath = photoFile.getAbsolutePath();
+            return photoFile.getAbsolutePath();
         } catch (Exception e) {
             e.printStackTrace();
+            return null;
         }
     }
 
